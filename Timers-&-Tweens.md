@@ -6,7 +6,7 @@ A tween function is generally called continuously, and is used to do something s
 
 A timer callback is usually called once after a set duration, and is used to do something in the future or - in combination with looping - at a set interval.
 
-# Timers
+## Timers
 
 The [timer-test example](/pimoroni/32blit-beta/tree/master/examples/timer-test) is a very simple demonstration of counting to 10 using a timer.
 
@@ -46,7 +46,17 @@ At this point the 32blit API takes over and will call the timer continuously eve
 counter.stop();
 ```
 
-# Tweens
+#### Timers At A Glance
+
+* `init(TimerCallback callback, uint32_t duration, int32_t loops);` - Initialise a Timer with callback function, duration and loop count
+* `start()` - Start the Timer
+* `stop()` - Stop the Timer
+* `is_running()` - Returns true if Timer state is `RUNNING`
+* `is_paused()` - Returns true if Timer state is `PAUSED`
+* `is_stopped()` - Returns true if Timer state is `STOPPED`
+* `is_finished()` - Returns true if Timer state is `FINISHED`
+
+## Tweens
 
 The [tween-test example](/pimoroni/32blit-beta/tree/master/examples/tween-test) demonstrates using some of the built-in tweening functions to tween a couple of values continuously.
 
@@ -102,5 +112,12 @@ The tween will run until the loop count expires, or until it is stopped with:
 bounce.stop();
 ```
 
+#### Tweens At A Glance
 
-
+* `init(TweenFunction function, float start, float end, uint32_t duration, int32_t loops)` - Initialise a Tween with tween function, start/end values, duration and loop count
+* `start()` - Start a Tween
+* `stop()` - Stop a Tween
+* `is_running()` - Returns true if Tween state is `RUNNING`
+* `is_paused()` - Returns true if Tween state is `PAUSED`
+* `is_stopped()` - Returns true if Tween state is `STOPPED`
+* `is_finished()` - Returns true if Tween state is `FINISHED`
