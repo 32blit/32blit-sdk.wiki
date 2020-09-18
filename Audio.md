@@ -22,11 +22,15 @@ The Noise waveform does not use the offset directly. Instead, when the the wavef
 
 ### Saw
 
+![](https://raw.githubusercontent.com/pimoroni/32blit-beta/waveform-graphics/docs/resources/32blit-audio-saw.png)
+
 The Saw waveform rises from -32767 to 32768 with the value of the waveform offset.
 
 The value of each sample is just: `offset - 0x7fff`
 
 ### Triangle
+
+![](https://raw.githubusercontent.com/pimoroni/32blit-beta/waveform-graphics/docs/resources/32blit-audio-triangle.png)
 
 The Triangle waveform rises from -32767 to 32765 while the waveform offset is `< 32767`:
 
@@ -38,6 +42,8 @@ When the waveform offset is `>= 32767` the waveform falls from `32767`  down to 
 
 ### Square
 
+![](https://raw.githubusercontent.com/pimoroni/32blit-beta/waveform-graphics/docs/resources/32blit-audio-square.png)
+
 An additional `pulse_width` duty cycle value is used by the Square wave.
 
 When the waveform offset is `< pulse_width` the Square wave will output `32767`.
@@ -45,6 +51,8 @@ When the waveform offset is `< pulse_width` the Square wave will output `32767`.
 When the waveform offset is `>= pulse_width` the Square wave will output `-32767`.
 
 ### Sine
+
+![](https://raw.githubusercontent.com/pimoroni/32blit-beta/waveform-graphics/docs/resources/32blit-audio-sine.png)
 
 For efficiency the Sine waveform uses a built-in lookup table (wavetable) of 256 values, mapping a complete sinusoidal wave starting at `-32768`.
 
