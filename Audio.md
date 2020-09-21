@@ -248,6 +248,6 @@ The attack and decay are carefully chosen to correspond with the time it takes t
 
 * `noise` - the current noise value, normally only updated when the `waveform_offset` overflows.
 * `waveform_offset` - the current position within the waveform(s). Ranges from 0 to 32767.
-* `wave_bus_pos` - the current position within the arbitrary waveform buffer. Ranges from 0 to 63.
+* `wave_buf_pos` - the current position within the arbitrary waveform buffer. Ranges from 0 to 63.
 
 While there is a fine line between a popping, distorted mess and clean audio there are no doubt some interesting effects to be found by poking these values.
