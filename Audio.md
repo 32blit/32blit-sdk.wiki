@@ -17,7 +17,10 @@
 - [Programming 32blit's Audio](#programming-32blits-audio)
   - [Waveform & Frequency](#waveform--frequency)
   - [Envelope Attack, Decay, Sustain, Release](#envelope-attack-decay-sustain-release)
-  - [Envelope Triggering](#envelope-triggering)
+  - [Playing A Note - Envelope Triggering](#playing-a-note---envelope-triggering)
+  - [Making Sound Effects](#making-sound-effects)
+    - [Jumping Boing](#jumping-boing)
+  - [Hacking Audio](#hacking-audio)
 
 #  How 32blit's Audio Works
 
@@ -183,19 +186,68 @@ There are four properties for controlling the channel envelope:
 * `sustain` - The sustain volume as a proportion of the channel volume
 * `release_ms` - The release duration in milliseconds
 
-## Envelope Triggering
+## Playing A Note - Envelope Triggering
 
 The waveform generators in 32blit's audio engine run continuously unless the ADSR phase is `OFF`, the envelope is responsible for turning their output volume on/off and anywhere in between.
 
-You can directly switch the envelope generator to any one of its four phases, or a fifth phase `off` where it waits to be triggered again:
+The envelope generator can be switched to any one of its four phases, or a fifth phase `off` where it waits to be triggered again:
 
-* `trigger_attack()` - Switch to the `ATTACK` phase. When the attack time has elapsed, the channel will switch into the `DECAY` phase.
+* `trigger_attack()` - Switch to the `ATTACK` phase. When the attack time has elapsed, the channel will switch into the `DECAY` phase. Generally used for *starting* a note.
 * `trigger_decay()` - Switch to the `DECAY` phase. When the decay time has elapsed, the channel will switch to the `SUSTAIN` phase.
 * `trigger_sustain()` - Switch to the `SUSTAIN` phase. The envelope generator will remain in this phase until another phase is manually triggered.
-* `trigger_release()` - Switch to the `RELEASE` phase generator. When the release time has elapsed, the channel will switch `OFF`
+* `trigger_release()` - Switch to the `RELEASE` phase generator. When the release time has elapsed, the channel will switch `OFF`. Generally used for *stopping* a note.
 * `off()` - Turn off the channel, causing it to do nothing but increment the waveform offset counter
 
 A typical note would begin playing in the envelope's attack phase and naturally fall through the phases until it reaches `SUSTAIN` where it will stay until the note is re-triggered or turned `OFF`.
 
+Thus calling `channel[x].trigger_attack()` is how a note is played.
+
 Short, sharp notes will typically have a sustain volume of 0 so they are not dependent upon manually switching into the `OFF` state.
 
+Longer notes will typically have a non-zero sustain volume and keep sounding indefinitely. Thus calling `channel[x].release()` is how a note is stopped, and will drop the notes volume to 0 over the release period.
+
+Directly calling `channel[x].off()` will cut a note off immediately and turn off the channel. This is effectively the same as a 0ms release period. Doing this may cause audio pops and is not recommended.
+
+## Making Sound Effects
+
+The channel `frequency` and active `waveforms` can be updated *while a note is playing* to create interesting results such as note pitch-bend or "boing" sound effects.
+
+### Jumping Boing
+
+A basic jumping "boing" sound effect might be accomplished by triggering the attack phase and very quickly ramping up the note frequency. Consider this example:
+
+```c++
+if(player_has_jumped) {
+    channels[1].trigger_attack();
+    jump_sweep = 1.0f;
+}
+if(jump_sweep > 0) {
+    channels[1].frequency = 880 - (880.0f * jump_sweep);
+    jump_sweep -= 0.05f;
+}
+```
+
+This will trigger the channel at 0Hz and then quickly sweep the frequency up to 880Hz.
+
+It relies upon a simple square waveform and a channel configured with a 0 sustain volume so that it does not need to be manually released:
+
+```c++
+channels[1].waveforms   = Waveform::SQUARE;
+channels[1].frequency   = 0;
+channels[1].attack_ms   = 30;
+channels[1].decay_ms    = 100;
+channels[1].sustain     = 0;
+channels[1].release_ms  = 0;
+```
+
+The attack and decay are carefully chosen to correspond with the time it takes the game `update()` loop to complete the frequency sweep.
+
+## Hacking Audio
+
+32blit does not prevent messing with the audio engine internals, some interesting values that can be modified on the fly include:
+
+* `noise` - the current noise value, normally only updated when the `waveform_offset` overflows.
+* `waveform_offset` - the current position within the waveform(s). Ranges from 0 to 32767.
+* `wave_bus_pos` - the current position within the arbitrary waveform buffer. Ranges from 0 to 63.
+
+While there is a fine line between a popping, distorted mess and clean audio there are no doubt some interesting effects to be found by poking these values.
