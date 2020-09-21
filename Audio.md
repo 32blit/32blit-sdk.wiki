@@ -1,10 +1,31 @@
 # Audio
 
+- [Audio](#audio)
+- [How 32blit's Audio Works](#how-32blits-audio-works)
+  - [Waveform Generator](#waveform-generator)
+    - [Noise](#noise)
+    - [Saw](#saw)
+    - [Triangle](#triangle)
+    - [Square](#square)
+    - [Sine](#sine)
+    - [Arbitrary Waveform (Wave)](#arbitrary-waveform-wave)
+  - [Envelope Generator](#envelope-generator)
+    - [Attack](#attack)
+    - [Decay](#decay)
+    - [Sustain](#sustain)
+    - [Release](#release)
+- [Programming 32blit's Audio](#programming-32blits-audio)
+  - [Waveform & Frequency](#waveform--frequency)
+  - [Envelope Attack, Decay, Sustain, Release](#envelope-attack-decay-sustain-release)
+  - [Envelope Triggering](#envelope-triggering)
+
+#  How 32blit's Audio Works
+
 32blit has 8 simultaneous audio channels capable of any permutation of waveforms from the set: `NOISE`, `SQUARE`, `SAW`, `TRIANGLE` and `SINE`.
 
 Additionally a `WAVE` waveform type allows arbitrary waveform data - such as samples from an audio file - to be played.
 
-Each channel has its own waveform generator with configurable frequency and volume feeding into an envelope generator and a basic low-pass filter.
+Each channel has its own waveform generator with configurable frequency and volume feeding in to an envelope generator and a basic low-pass filter.
 
 ## Waveform Generator
 
@@ -70,6 +91,8 @@ A separate wave position value tracks the current position in the buffer.
 
 The envelope generator has Attack, Decay and Release phases timed in milliseconds from 0 to 65535 (`uint16_t`). The sustain volume is a fraction of the channel volume from 0 to 65535.
 
+Together these form the a profile for the loudness of a note at various points during its lifespan. A short, sharp note with a brief period of loudness might sound like a bell or percussive instrument while a long, drawn-out, building note may sound like a string or pad.
+
 ```
   // Attack (750ms) - Decay (500ms) -------- Sustain ----- Release (250ms)
   // 
@@ -97,3 +120,82 @@ The envelope generator has Attack, Decay and Release phases timed in millisecond
   // |X   |    |    |    |    |    |    |    |    |    |    |    |    |    |    |    |    |
   // +----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+--->
 ```
+
+### Attack
+
+The attack phase is the time the note volume takes to go from 0 to the channel volume.
+
+### Decay
+
+The decay phase is the time the note volume takes to go from the channel volume to the "sustain" volume.
+
+### Sustain
+
+Sustain is the volume at which a note is sustained. On a synthesizer this would be while the key is held down. In 32blit's audio engine this occurs while the note remains triggered.
+
+### Release
+
+The release phase is the time it takes the volume to go from the sustain level, back down to 0 when a note is cleared.
+
+# Programming 32blit's Audio
+
+32blit does not differentiate between music and sound effects, the 8 audio channels can be reconfigured on the fly to produce different sounds for different purposes.
+
+Channels are presented as an array and are numbered 0 through to 7. The first channel is `channels[0]`, the second is `channels[1]` and so on.
+
+Each channel has properties for configuring the waveform and envelope:
+
+## Waveform & Frequency
+
+The six waveforms are:
+
+* `Waveform::NOISE`
+* `Waveform::SQUARE`
+* `Waveform::SAW`
+* `Waveform::TRIANGLE`
+* `Waveform::SINE`
+* `Waveform::WAVE`
+
+Waveform combinations are selected via setting or clearing the bits in the `waveforms` property.
+
+The simplest example of this is picking a single waveform type:
+
+```c++
+channels[0].waveforms = Waveform::SQUARE;
+```
+
+But multiple waveforms can be selected, too:
+
+```c++
+channels[0].waveforms = Waveform::SQUARE | Waveform::SAW;
+```
+
+The `frequency` property determines the frequency in Hz of the resulting waveform- ie: the number of times it repeats in a given second. For example 440 Hz corresponds to the note A4 and the waveform would play 440 times a second.
+
+The `pulse_width` property applies only to the square wave and governs its duty cycle; the proportion that is high vs low. This is most useful when mixing the square waveform with other waveform types and using it to "gate" them.
+
+## Envelope Attack, Decay, Sustain, Release
+
+There are four properties for controlling the channel envelope:
+
+* `attack_ms` - The attack duration in milliseconds
+* `decay_ms` - The decay duration in milliseconds
+* `sustain` - The sustain volume as a proportion of the channel volume
+* `release_ms` - The release duration in milliseconds
+
+## Envelope Triggering
+
+The waveform generators in 32blit's audio engine run continuously unless the ADSR phase is `OFF`, the envelope is responsible for turning their output volume on/off and anywhere in between.
+
+You can directly switch the envelope generator to any one of its four phases, or a fifth phase `off` where it waits to be triggered again:
+
+* `trigger_attack()` - Switch to the `ATTACK` phase. When the attack time has elapsed, the channel will switch into the `DECAY` phase.
+* `trigger_decay()` - Switch to the `DECAY` phase. When the decay time has elapsed, the channel will switch to the `SUSTAIN` phase.
+* `trigger_sustain()` - Switch to the `SUSTAIN` phase. The envelope generator will remain in this phase until another phase is manually triggered.
+* `trigger_release()` - Switch to the `RELEASE` phase generator. When the release time has elapsed, the channel will switch `OFF`
+* `off()` - Turn off the channel, causing it to do nothing but increment the waveform offset counter
+
+A typical note would begin playing in the envelope's attack phase and naturally fall through the phases until it reaches `SUSTAIN` where it will stay until the note is re-triggered or turned `OFF`.
+
+Short, sharp notes will typically have a sustain volume of 0 so they are not dependent upon manually switching into the `OFF` state.
+
