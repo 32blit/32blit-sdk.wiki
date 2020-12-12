@@ -10,7 +10,7 @@ While your 32blit is preloaded with some examples, not all of them made the cut.
 
 You can either use an SD card by formatting it to FAT32 and copying the .bin files over, or you can use the [32blit tool](https://pypi.org/project/32blit/) to flash a single .bin file to external flash using `32blit flash flash --file filename.bin`.
 
-You can also grab [Daft-Freak-contrib-v0.0.8.zip](https://github.com/pimoroni/32blit-beta/releases/download/v0.0.8/Daft-Freak-contrib-v0.0.8.zip), which contains a DOOM port, Gameboy emulator, MJPEG player, Music Player and Babble game, all created by beta power-user Daft-Freak.
+You can also grab [Daft-Freak-contrib-v0.1.2.zip](https://github.com/pimoroni/32blit-beta/releases/download/v0.1.2/Daft-Freak-contrib-v0.1.2.zip), which contains a DOOM port, Gameboy emulator, MJPEG player, Music Player and Babble game, all created by beta power-user Daft-Freak.
 
 And [rocks-and-diamonds-v0.0.1a-STM32.zip](https://github.com/32blit/rocks-and-diamonds/releases/download/v0.0.1a/rocks-and-diamonds-v0.0.1a-STM32.zip), which contains an unfinished version of my Rocks And Diamonds remake (which should already be installed, but y'never know).
 
