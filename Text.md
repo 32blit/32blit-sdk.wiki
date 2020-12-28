@@ -7,8 +7,9 @@
   - [Rect/Point Position](#rectpoint-position)
   - [Fixed/Variable Width](#fixedvariable-width)
   - [Alignment](#alignment)
-  - [Masking](#masking)
+  - [Masking/Clipping](#maskingclipping)
   - [Get Text Size](#get-text-size)
+  - [Wrap Text](#wrap-text)
 
 The 32blit engine supplies several functions for drawing text to the screen - or another surface - in your font of choice.
 
@@ -38,7 +39,7 @@ void text(std::string_view message, const Font &font, const Point &p, bool varia
 
 ### Custom Fonts
 
-Custom fonts can be added to your game using the 32blit asset pipeline.
+Custom fonts can be added to your game using the 32blit asset pipeline. `ttf` fonts are recognised and converted automatically. `gif` and `png` images are also supported, and should define individual glpyhs in a regular grid.
 
 ## Rect/Point Position
 
@@ -81,6 +82,26 @@ There are also shorthands for valid alignment combinations:
 * Center Right - `TextAlign::center_right`
 * Bottom Right - `TextAlign::bottom_right`
 
-## Masking
+## Masking/Clipping
+
+The display clipping rectangle affects text like any other drawing operation.
+
+Set a rectangle to `screen.clip` and text will not be drawn outside of this region.
 
 ## Get Text Size
+
+Knowing the width/height of text is useful for positioning. It can be obtained with `measure_text` which returns a `Size` object with `w` and `h` properties.
+
+```c++
+Size measure_text(std::string_view message, const Font &font, bool variable = true);
+```
+
+## Wrap Text
+
+`draw_text` will not wrap text for if it reaches the bounds of its containing `Rect`. Text must be wrapped explicitly before being drawn. This is accomplished either explitly using `\n` or using `wrap_text`, which accepts broadly the same arguments as `draw_text`:
+
+```c++
+std::string wrap_text(std::string_view message, int32_t width, const Font &font, bool variable = true, bool words = true);
+```
+
+Text is wrapped to `width`, breaking at letter boundaries and potentially breaking works. The newline character -  `\n` - should be used to force linebreaks where breaking words is undesired.
