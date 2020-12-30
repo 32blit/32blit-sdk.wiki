@@ -1,9 +1,9 @@
 # Text <!-- omit in toc -->
 
+- [Fonts](#fonts)
+  - [Built-in Fonts](#built-in-fonts)
+  - [Custom Fonts](#custom-fonts)
 - [Drawing Text](#drawing-text)
-  - [Fonts](#fonts)
-    - [Built-in Fonts](#built-in-fonts)
-    - [Custom Fonts](#custom-fonts)
   - [Rect/Point Position](#rectpoint-position)
   - [Fixed/Variable Width](#fixedvariable-width)
   - [Alignment](#alignment)
@@ -11,7 +11,58 @@
   - [Get Text Size](#get-text-size)
   - [Wrap Text](#wrap-text)
 
-The 32blit engine supplies several functions for drawing text to the screen - or another surface - in your font of choice.
+# Fonts
+
+The 32blit engine supplies several functions for drawing text to the screen - or another surface - in any of the built-in fonts, or a ttf font via the asset pipeline.
+
+## Built-in Fonts
+
+32blit provides three built-in fonts to get you started.
+
+1. Minimal Font - `minimal_font`
+2. Outline Font - `outline_font`
+3. Fat Font - `fat_font`
+
+## Custom Fonts
+
+Custom fonts can be added to your game using the 32blit asset pipeline. `ttf` fonts are recognised and converted automatically. `gif` and `png` images are also supported, and should define individual glpyhs in a regular grid.
+
+For example, using the `PressStart2P-Regular.ttf` font in a 32blit project would start with an `assets.yml` file like so:
+
+```yml
+font_asset.cpp:
+  PressStart2P-Regular.ttf:
+    name: press_start_font
+    height: 8
+```
+
+This defines the filename that the asset builder should generate - `font_asset.cpp`, the input font `PressStart2P-Regular.ttf`, the name of the font asset `name: press_start_font` and, finally, the height in pixels since the font is baked from `ttf` to a fixed size bitmap: `height: 8`.
+
+In this case an output file of `font_asset.cpp` will generate two source files:
+
+* `font_asset.hpp`
+* `font_asset.cpp`
+
+To process and build assets during compilation, a line must be added to `CMakeLists.txt`:
+
+```cmake
+blit_assets_yaml (text assets.yml)
+```
+
+The output resource `font_asset.hpp` must be included in a project and a custom font defined:
+
+```c++
+#include "font_asset.hpp"
+
+const Font custom_font(press_start_font);
+```
+
+And, finally, `custom_font` can be used in place of the built-in fonts when drawing text:
+
+```c++
+text = "This text uses\nan imported\nTrueType font.";
+screen.text(text, custom_font, Point(0, 0), true);
+```
 
 # Drawing Text
 
@@ -26,20 +77,6 @@ And one that uses a `Point` defining the origin of the text, which is the top-le
 ```c++
 void text(std::string_view message, const Font &font, const Point &p, bool variable = true, TextAlign align = TextAlign::top_left);
 ```
-
-## Fonts
-
-### Built-in Fonts
-
-32blit provides three built-in fonts to get you started.
-
-1. Minimal Font - `minimal_font`
-2. Outline Font - `outline_font`
-3. Fat Font - `fat_font`
-
-### Custom Fonts
-
-Custom fonts can be added to your game using the 32blit asset pipeline. `ttf` fonts are recognised and converted automatically. `gif` and `png` images are also supported, and should define individual glpyhs in a regular grid.
 
 ## Rect/Point Position
 
