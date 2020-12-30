@@ -3,11 +3,15 @@
 - [Fonts](#fonts)
   - [Built-in Fonts](#built-in-fonts)
   - [Custom Fonts](#custom-fonts)
+    - [TTF Fonts](#ttf-fonts)
+    - [PNG/GIF Fonts](#pnggif-fonts)
+    - [Using Custom Fonts](#using-custom-fonts)
 - [Drawing Text](#drawing-text)
   - [Rect/Point Position](#rectpoint-position)
   - [Fixed/Variable Width](#fixedvariable-width)
   - [Alignment](#alignment)
   - [Masking/Clipping](#maskingclipping)
+- [Other Text Functions](#other-text-functions)
   - [Get Text Size](#get-text-size)
   - [Wrap Text](#wrap-text)
 
@@ -25,20 +29,49 @@ The 32blit engine supplies several functions for drawing text to the screen - or
 
 ## Custom Fonts
 
-Custom fonts can be added to your game using the 32blit asset pipeline. `ttf` fonts are recognised and converted automatically. `gif` and `png` images are also supported, and should define individual glpyhs in a regular grid.
+Custom fonts can be added to your game using the 32blit asset pipeline. `ttf` fonts are recognised and converted automatically. `gif` and `png` images are also supported, and should define individual characters in a single row with regular spacing.
 
-For example, using the `PressStart2P-Regular.ttf` font in a 32blit project would start with an `assets.yml` file like so:
+### TTF Fonts
+
+Using a ttf font, such as `PressStart2P-Regular.ttf`, in a 32blit project requires an `assets.yml` defining the font source, name and desired height:
 
 ```yml
 font_asset.cpp:
   PressStart2P-Regular.ttf:
-    name: press_start_font
+    name: custom_font
     height: 8
 ```
 
-This defines the filename that the asset builder should generate - `font_asset.cpp`, the input font `PressStart2P-Regular.ttf`, the name of the font asset `name: press_start_font` and, finally, the height in pixels since the font is baked from `ttf` to a fixed size bitmap: `height: 8`.
+This defines the filename that the asset builder should generate - `font_asset.cpp`, the input font `PressStart2P-Regular.ttf`, the name of the font asset `name: custom_font` and, finally, the height in pixels since the font is baked from `ttf` to a fixed size bitmap: `height: 8`.
 
-In this case an output file of `font_asset.cpp` will generate two source files:
+### PNG/GIF Fonts
+
+A png or gif font is transformed from a png or gif image containing all the desired characters, spaced regularly in a single row.
+
+The width of each character is determined by dividing the input image width by the number of characters it contains. 
+
+The height of each character is determined by the input image height.
+
+Images should typically contain 96 characters, starting with `!` and ending with `~`, representing all printable characters in the ASCII set, though the number of characters and starting offset can be customised.
+
+The width of a space can be defined with `space_width` (defaulting to 3px) and the gap between lines of text can be specified with `vertical_spacing`.
+
+Variable width text is computed automatically by looking for filled pixels from left to right.
+
+The following `assets.yml` will convert the input file `12x8font.png`:
+
+```yml
+font_asset.cpp:
+  12x8font.png:
+    name: custom_font
+    type: font/image
+    vertical_spacing: 0
+    space_width: 4
+```
+
+### Using Custom Fonts
+
+In both cases an output file of `font_asset.cpp` will generate two source files:
 
 * `font_asset.hpp`
 * `font_asset.cpp`
@@ -54,14 +87,14 @@ The output resource `font_asset.hpp` must be included in a project and a custom 
 ```c++
 #include "font_asset.hpp"
 
-const Font custom_font(press_start_font);
+const Font my_font(custom_font);
 ```
 
-And, finally, `custom_font` can be used in place of the built-in fonts when drawing text:
+And, finally, `my_font` can be used in place of the built-in fonts when drawing text:
 
 ```c++
 text = "This text uses\nan imported\nTrueType font.";
-screen.text(text, custom_font, Point(0, 0), true);
+screen.text(text, my_font, Point(0, 0), true);
 ```
 
 # Drawing Text
@@ -125,6 +158,8 @@ The display clipping rectangle affects text like any other drawing operation.
 
 Set a rectangle to `screen.clip` and text will not be drawn outside of this region.
 
+# Other Text Functions
+
 ## Get Text Size
 
 Knowing the width/height of text is useful for positioning. It can be obtained with `measure_text` which returns a `Size` object with `w` and `h` properties.
@@ -135,10 +170,11 @@ Size measure_text(std::string_view message, const Font &font, bool variable = tr
 
 ## Wrap Text
 
-`draw_text` will not wrap text for if it reaches the bounds of its containing `Rect`. Text must be wrapped explicitly before being drawn. This is accomplished either explitly using `\n` or using `wrap_text`, which accepts broadly the same arguments as `draw_text`:
+`draw_text` will not wrap text if it reaches the bounds of its containing `Rect`. Text must be wrapped explicitly before being drawn. This is accomplished either explitly using `\n` or using `wrap_text`, which accepts broadly the same arguments as `draw_text`:
 
 ```c++
 std::string wrap_text(std::string_view message, int32_t width, const Font &font, bool variable = true, bool words = true);
 ```
 
-Text is wrapped to `width`, breaking at letter boundaries and potentially breaking works. The newline character -  `\n` - should be used to force linebreaks where breaking words is undesired.
+Text is wrapped to `width`, attempting to break at word boundaries by default. If the `words` argument is set to `false` the function will work by breaking at letter boundaries and potentially breaking words. The newline character -  `\n` - should be used to force linebreaks where breaking words is undesired.
+
