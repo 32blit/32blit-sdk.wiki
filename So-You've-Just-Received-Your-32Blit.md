@@ -2,7 +2,7 @@ Hello there. It's been a journey. Thank you for sticking with us.
 
 If you're a Kickstarter backer and have just received your unit, it will probably have firmware v0.1.2 Beta and be pre-loaded with a collection of games and examples from both us and beta backers who were quick on the draw.
 
-If you're a beta backer who's been on the sidelines... you're going to want to update your firmware to at least v0.1.2 Beta- read on to find out how.
+If you're a beta backer who's been on the sidelines... you're going to want to update your firmware to the latest release - v0.1.5 Beta at time of writing - read on to find out how.
 
 # Quickstart
 
@@ -16,21 +16,25 @@ And [rocks-and-diamonds-v0.0.1a-STM32.zip](https://github.com/32blit/rocks-and-d
 
 # Update your firmware
 
-The pace of development is moving quickly, and you might want to update your firmware once in a while to keep up. You should find a `firmware.bin` and a `firmware.dfu` file in each release. For example [32blit-beta-v0.1.2-STM32.zip](https://github.com/pimoroni/32blit-beta/releases/download/v0.1.2/32blit-beta-v0.1.2-STM32.zip) (which you may already have downloaded for the examples).
+The pace of development is moving quickly, and you might want to update your firmware once in a while to keep up. You should find a `firmware.bin` and a `firmware.dfu` file in each release. For example [32blit-beta-v0.1.5-STM32.zip](https://github.com/pimoroni/32blit-beta/releases/download/v0.1.5/32blit-beta-v0.1.5-STM32.zip).
 
 We've prepared a guide to [flashing the firmware on your 32blit](https://github.com/pimoroni/32blit-beta/blob/master/docs/32Blit-Firmware.md#flashing-the-firmware-to-your-32blit) that should help you get this installed on your unit.
 
+If you're already on v0.1.2 or greater, you can use the `32blit` tool to flash `firmware-update.blit` and `launcher.blit`. You'll need both of these files to update your 32blit, since the "launcher" is now a separate application. You can also place these files on an SD card and launch them to upgrade.
+
 # Developing games for your firmware
 
-If you're hanging on v0.1.2 for now, we don't blame you. To develop games for your firmware you'll want to start by grabbing the 32blit-beta repository at v0.1.2, which you can do with:
+To develop games for your firmware you'll want to start by grabbing the 32blit-beta repository at v0.1.5, which you can do with:
 
 ```
-git clone https://github.com/pimoroni/32blit-beta -b v0.1.2
+git clone https://github.com/pimoroni/32blit-beta -b v0.1.5
 ```
 
 Then, head over to [Building & Running on 32blit](https://github.com/pimoroni/32blit-beta/blob/master/docs/32blit.md) and follow the guide for your respective operating system.
 
 You should consider the [32blit boilerplate](https://github.com/32blit/32blit-boilerplate) as a starting point for your game. It will set up GitHub Actions to continually test your code, and will even release binaries for Windows, macOS, Linux and - of course - 32blit when you tag a release.
+
+Games are usually - though not always - compatible between different versions of the 32blit firmware. Consult the release notes of each release for details of any breaking changes.
 
 # The Cutting Edge
 
