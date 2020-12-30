@@ -38,11 +38,11 @@ Using a ttf font, such as `PressStart2P-Regular.ttf`, in a 32blit project requir
 ```yml
 font_asset.cpp:
   PressStart2P-Regular.ttf:
-    name: custom_font
+    name: custom_font_data
     height: 8
 ```
 
-This defines the filename that the asset builder should generate - `font_asset.cpp`, the input font `PressStart2P-Regular.ttf`, the name of the font asset `name: custom_font` and, finally, the height in pixels since the font is baked from `ttf` to a fixed size bitmap: `height: 8`.
+This defines the filename that the asset builder should generate - `font_asset.cpp`, the input font `PressStart2P-Regular.ttf`, the name of the font asset `name: custom_font_data` and, finally, the height in pixels since the font is baked from `ttf` to a fixed size bitmap: `height: 8`.
 
 ### PNG/GIF Fonts
 
@@ -63,7 +63,7 @@ The following `assets.yml` will convert the input file `12x8font.png`:
 ```yml
 font_asset.cpp:
   12x8font.png:
-    name: custom_font
+    name: custom_font_data
     type: font/image
     vertical_spacing: 0
     space_width: 4
@@ -87,14 +87,14 @@ The output resource `font_asset.hpp` must be included in a project and a custom 
 ```c++
 #include "font_asset.hpp"
 
-const Font my_font(custom_font);
+const Font custom_font(custom_font_data);
 ```
 
-And, finally, `my_font` can be used in place of the built-in fonts when drawing text:
+And, finally, `custom_font` can be used in place of the built-in fonts when drawing text:
 
 ```c++
 text = "This text uses\nan imported\nTrueType font.";
-screen.text(text, my_font, Point(0, 0), true);
+screen.text(text, custom_font, Point(0, 0), true);
 ```
 
 # Drawing Text
