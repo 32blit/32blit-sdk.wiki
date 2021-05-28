@@ -31,7 +31,7 @@ If you're already on v0.1.2 or greater, you can use the `32blit` tool to flash `
 
 # Finding games to play
 
-The brilliant 32Blit community have [stepped up the sharing game with blithub.co.uk](https://blithub.co.uk/). Keep your firmware up-to-date and you can (grab .blit files from the blits page)[https://blithub.co.uk/blits/].
+The brilliant 32Blit community have [stepped up the sharing game with blithub.co.uk](https://blithub.co.uk/). Keep your firmware up-to-date and you can [grab .blit files from the blits page](https://blithub.co.uk/blits/).
 
 # Developing games for your firmware
 
