@@ -2,7 +2,7 @@ Hello there. It's been a journey. Thank you for sticking with us.
 
 If you're a Kickstarter backer and have just received your unit, it will probably have firmware v0.1.2 Beta and be pre-loaded with a collection of games and examples from both us and beta backers who were quick on the draw.
 
-If you're a beta backer who's been on the sidelines... you're going to want to update your firmware to the latest release - [v0.1.13 Beta](https://github.com/32blit/32blit-sdk/releases/tag/v0.1.13) - read on to find out how.
+If you're a beta backer who's been on the sidelines... you're going to want to update your firmware to the latest release - [v0.1.13 RC4](https://github.com/32blit/32blit-sdk/releases/tag/v0.1.13) - read on to find out how.
 
 # Quickstart
 
